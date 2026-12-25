@@ -8,7 +8,7 @@ The application is a local simulator. Restaurant, dish, and order data are not c
 
 ```text
 Browser (static/index.html)
-  ├── REST requests ───────────────> FastAPI (server.py) ──> core.py ──> SQLite
+  ├── REST requests ───────────────> FastAPI (server.py) ──> core.py ──> SQLite / Neon PostgreSQL
   └── Chat /api/chat ──────────────> agent.py
                                       ├── OpenAI-compatible LLM (configured for Groq)
                                       └── MCP client ──> /mcp ──> core.py
@@ -28,7 +28,7 @@ MCP clients (Inspector, Claude, Cursor, etc.) ──> /mcp ──> core.py
 - **Agent/MCP:** MCP Python SDK (`FastMCP`, `ClientSession`, Streamable HTTP)
 - **LLM HTTP client:** HTTPX; provider configured as Groq using its OpenAI-compatible API
 - **Configuration:** `python-dotenv` and environment variables
-- **Storage:** SQLite for users, carts, confirmation records, and simulated orders; JSON files for catalog and eval data
+- **Storage:** SQLite locally/tests or Neon PostgreSQL when `DATABASE_URL` is configured; JSON files for catalog and eval data
 - **Frontend:** vanilla HTML, CSS, and JavaScript with Lucide icons
 
 `requirements.txt` lists the Python dependencies. The Dockerfile uses Python 3.12.
@@ -60,6 +60,8 @@ notepad .env
 
 Set `LLM_API_KEY` in `.env` to your own Groq API key. Do not paste it into source files, commits, chat, logs, or screenshots. `.env` is listed in `.gitignore`; verify it remains untracked before sharing or deploying.
 
+Leave `DATABASE_URL` blank for local SQLite. To use Neon locally, set it to the pooled PostgreSQL connection string in `.env`; keep that file private and untracked.
+
 ## Setup and run locally
 
 Python 3.12 is the documented runtime (also used by the Dockerfile).
@@ -79,18 +81,19 @@ The local `.env.example` enables evaluation-profile creation for a quick demo. A
 
 ## Render deployment
 
-The root-level `render.yaml` defines one Docker web service for the existing app. It uses the project `Dockerfile`, `/healthz`, one instance in Singapore, and a 1 GB persistent disk mounted at `/var/data`; SQLite is configured at `/var/data/genie.db`. The disk and selected compute plan are paid Render resources. Check the current charges in Render before creating the Blueprint; do not remove the disk if database persistence is required.
+The root `render.yaml` configures the existing Docker app as a **Free** Render web service. Free Render services have an ephemeral filesystem and cannot use persistent disks, so production uses Neon PostgreSQL. SQLite remains the local/test database. The hosted Neon database starts empty; the local `genie.db` is not uploaded or changed.
 
-1. Commit and push this project, including `render.yaml`, to the Git repository connected to your Render account.
-2. In the Render Dashboard, choose **New → Blueprint**, connect that repository, and create the Blueprint from its `render.yaml`.
-3. Enter `LLM_API_KEY` only in Render's secret/environment-variable prompt or dashboard. The Blueprint deliberately leaves its value unsynced; never put the key in Git, this file, or chat. The Groq endpoint and model are configured in the Blueprint. The provider has previously returned HTTP 429, so confirm the account has available quota; basic deterministic menu/cart fallback remains available during provider errors.
-4. Wait for the service to report **Live**, then use its assigned `https://<service-name>.onrender.com` address. Render provides HTTPS for the public service. `EVAL_TOKEN_ENABLED` is set to `false`.
+1. Push the updated project and `render.yaml` to the GitHub branch connected to Render.
+2. Create a free PostgreSQL project on [Neon](https://console.neon.tech/). In Neon, open **Connect**, select the database and role, enable the pooled connection option, and copy the connection string. Neon’s Free plan currently includes up to 1 GB per project and 100 compute-unit hours per project, requires no credit card, and scales idle compute to zero. Review its current limits before the hackathon.
+3. In Render, choose **New → Blueprint**, connect the repository, and create the Blueprint from `render.yaml`. Confirm the web service plan is **Free** and that no disk or paid Render database is listed.
+4. Enter the Neon connection string as `DATABASE_URL` and your provider key as `LLM_API_KEY` in Render’s secret/environment-variable prompt. Both values are deliberately unsynced in the Blueprint. Never put either credential in Git, this file, or chat. The Blueprint configures the Groq endpoint/model and keeps `EVAL_TOKEN_ENABLED=false`.
+5. Wait for **Live**, then use Render’s assigned `https://<service-name>.onrender.com` URL. Check `https://<service-name>.onrender.com/healthz`; test signup/login, separate accounts and carts, menus, chat ordering, checkout, and `/mcp`. Test the URL from a separate device/network before calling it verified.
 
-The Dockerfile binds Uvicorn to `0.0.0.0` and Render's `$PORT`; it also points the agent's MCP client at the local `/mcp` endpoint inside the service. The browser uses relative API paths, so the dashboard, REST APIs, and MCP endpoint share one public origin (`https://<service-name>.onrender.com/mcp`). No cross-origin browser CORS permission is needed for this same-origin setup; do not enable wildcard CORS. If a separate frontend origin is introduced later, configure a specific CORS allow-list before using it.
+Render’s Free web services sleep after 15 minutes without traffic and can take about a minute to wake. Neon Free compute also suspends when idle; stored database records remain in Neon. Free services have usage limits and no production availability guarantee. The local SQLite database is not migrated: remote users will create new accounts in Neon.
 
-MCP DNS-rebinding protection is enabled. Render's service hostname is allowed automatically. For a custom domain or another allowed host, add its hostname (without a scheme) to `MCP_ALLOWED_HOSTS`; browser-based MCP clients that send an `Origin` header also need their exact full origin in `MCP_ALLOWED_ORIGINS`.
+The Dockerfile binds Uvicorn to `0.0.0.0` and Render’s `$PORT`. Its `127.0.0.1` MCP URL is an internal backend-to-itself connection within the container; browsers use relative API paths, not localhost. The dashboard, REST API, and MCP endpoint share the public HTTPS origin, so browser CORS is not needed and wildcard CORS should not be enabled. MCP DNS-rebinding protection allows Render’s hostname automatically. For a custom domain, add its hostname to `MCP_ALLOWED_HOSTS`; browser MCP clients that send an `Origin` also need the exact origin in `MCP_ALLOWED_ORIGINS`.
 
-The persistent disk keeps SQLite user profiles, carts, and orders across restarts. Keep one service instance and one worker: SQLite and pending chat/confirmation state are designed for a single process, and the in-memory chat state itself does not survive restarts. The Blueprint is deployment configuration, not proof of a completed deployment. After creating the service, verify `/healthz`, sign up and test separate accounts/carts, and open the HTTPS URL from a separate device/network before treating it as public and verified.
+The Neon connection is checked by `/healthz`, and PostgreSQL schema creation runs at startup. Keep one Render instance/worker because chat history and pending confirmations remain in process memory; they are not stored in Neon. Apply edge rate limits to public signup, login, and chat endpoints. The Blueprint is configuration only—not proof of deployment or a live URL.
 
 When evaluation-token access is enabled, the dashboard uses a local vegetarian Bengaluru test profile for the demo. When it is disabled (the default), the dashboard presents signup/sign-in and uses the account endpoints. Authenticated users can edit one delivery profile/address, view order history, refresh order status, and cancel eligible orders. Sign-out revokes the active bearer token. Password reset is not enabled because no verified email delivery service is configured.
 
@@ -159,8 +162,9 @@ MCP Inspector can connect to `/mcp` using Streamable HTTP and the same bearer to
 
 ## Storage and configuration
 
-- SQLite defaults to `genie.db` in the process working directory. Set `DB` to change the database path; use `DB=:memory:` for isolated tests.
-- SQLite tables store user credentials/profile/cart, confirmation snapshots, and orders. Catalog and evaluation data remain JSON.
+- Without `DATABASE_URL`, SQLite defaults to `genie.db` in the process working directory. Set `DB` to change its path; `DB=:memory:` forces SQLite for isolated tests.
+- When `DATABASE_URL` is set, the app uses PostgreSQL through Psycopg and initializes the user, profile, cart, confirmation, and order tables if needed. Render requires this setting so it cannot silently fall back to its ephemeral filesystem.
+- Restaurant/menu catalog and evaluation data remain JSON in both modes.
 - `IGNORE_HOURS=1` is available for tests that should not depend on restaurant opening hours.
 - `STEP_SECONDS` configures the simulated order-state progression (default: 30 seconds).
 - MCP URL for the agent defaults to `http://127.0.0.1:8000/mcp`; `MCP_URL` can override it.
@@ -170,6 +174,7 @@ MCP Inspector can connect to `/mcp` using Streamable HTTP and the same bearer to
 Run local regression checks from the project directory:
 
 ```powershell
+python .\test_database_adapter.py
 python .\test_e2e.py
 python .\test_gate.py
 python .\test_agent_provider.py

@@ -30,18 +30,20 @@ The evaluation averaged 0.24 tool calls and 0.236 seconds per intent; token pric
 Run from the project directory:
 
 ```powershell
-py -m unittest test_e2e test_agent_provider test_security test_dataset
+py -m unittest test_database_adapter test_e2e test_agent_provider test_security test_dataset
 py test_gate.py
 ```
 
-The focused unittest suite passed (8 tests), including cart/order safety, dataset checks, provider error handling, and authentication/session isolation. The scripted gate suite also passed, including the exact request, real backend cart totals, quantity follow-up, and lower-spice substitution. Python compilation and the inline dashboard JavaScript syntax check passed. A live provider smoke test was not rerun after the provider returned 429.
+The focused unittest suite passed (11 tests), including PostgreSQL adapter placeholder/row handling, cart/order safety, dataset checks, provider error handling, and authentication/session isolation. The scripted gate suite also passed, including the exact request, real backend cart totals, quantity follow-up, and lower-spice substitution. Python compilation and the inline dashboard JavaScript syntax check passed. A live provider smoke test was not rerun after the provider returned 429.
 
 The latest app process is listening on `0.0.0.0:8000`. Open `http://127.0.0.1:8000` on this computer or `http://192.168.1.106:8000` from a device on the same LAN.
 
 ## Deployment and remaining limits
 
-- A Render Blueprint is prepared in `render.yaml` with the existing Dockerfile, `$PORT` handling, `/healthz`, a paid persistent disk, `DB=/var/data/genie.db`, and evaluation-token access disabled. No Render deployment was performed; no public HTTPS URL was available to test, including from a separate device.
-- Keep one worker and instance because chat state is in process memory and the current SQLite design is single-process. The persistent disk preserves database data, not in-memory chat state.
+- `render.yaml` now selects the Free web plan with no disk and prompts for `DATABASE_URL`; the app retains SQLite locally and uses PostgreSQL when configured. No Neon connection or Render deployment was available for integration testing, and no public HTTPS URL was verified.
+- The hosted database starts empty; the local SQLite file and its user records were intentionally left untouched.
+- Render Free services sleep when idle and have ephemeral local filesystems. Neon Free persists database rows but scales compute to zero and has usage limits. Keep one worker and instance because chat state and pending confirmations remain in process memory.
+- The PostgreSQL adapter was unit-tested without a live database. Neon connection, schema creation, and remote signup/cart/order persistence still need verification after a Neon project and secret are configured.
 - Apply rate limits to public signup, login, and chat endpoints at the deployment edge.
 - Restaurant orders, payments, and delivery are simulated; no live restaurant, payment processor, or courier is connected.
 - Allergy phrase recognition is English-pattern based. External MCP clients still need their own user confirmation flow.
