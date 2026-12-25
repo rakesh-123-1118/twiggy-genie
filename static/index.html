@@ -23,6 +23,9 @@
     .search{height:46px;flex:1;max-width:520px;display:flex;align-items:center;gap:10px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
     .search i{color:var(--orange);width:19px;height:19px}
     .search input{border:0;outline:0;background:transparent;width:100%;color:var(--ink)}
+    .cuisine-filter{height:46px;max-width:155px;border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:0 12px;color:var(--ink)}
+    .food-filters{display:flex;gap:10px;margin:-12px 0 18px}
+    .food-filters select{height:38px;max-width:190px;border:1px solid var(--line);border-radius:11px;background:var(--paper);padding:0 10px;color:var(--ink)}
     .top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
     .profile{width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid white;box-shadow:0 4px 14px rgba(55,45,32,.10)}
     .cart-top{position:relative}
@@ -98,43 +101,103 @@
     .genie-head{padding:16px 18px;background:var(--orange);color:white;display:flex;justify-content:space-between;align-items:center}
     .genie-head strong{display:flex;align-items:center;gap:8px}
     .genie-head button{border:0;background:transparent;color:white}
+    .genie-language{display:flex;align-items:center;gap:5px;font-size:11px}
+    .genie-language select{max-width:96px;border:1px solid rgba(255,255,255,.55);border-radius:7px;background:rgba(255,255,255,.14);color:white;padding:5px}
+    .genie-language option{color:#2d2924}
     .chat-log{flex:1;padding:14px;overflow:auto;font-size:13px}
     .chat-message{margin-bottom:8px;padding:9px 11px;border-radius:12px;background:#f5f1e8;max-width:85%}
     .chat-message.me{margin-left:auto;background:#fce9dd}
     .chat-form{display:flex;padding:10px;border-top:1px solid var(--line);gap:8px}
     .chat-form input{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:0}
     .chat-form button{width:38px;border-radius:10px;border:0;background:var(--orange);color:white}
+    .restaurant-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 26px}
+    .restaurant-card{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:0;text-align:left;transition:.2s;min-width:0;overflow:hidden}
+    .restaurant-card:hover,.restaurant-card.selected{border-color:var(--orange);box-shadow:0 10px 24px rgba(74,54,32,.08);transform:translateY(-2px)}
+    .restaurant-image{width:100%;height:100px;display:block;object-fit:cover;background:#eee}
+    .restaurant-copy{padding:12px 15px 15px}
+    .restaurant-card h3{margin:0 0 7px;font-size:15px}
+    .restaurant-meta{display:flex;flex-wrap:wrap;gap:6px 9px;align-items:center;color:var(--muted);font-size:12px}
+    .restaurant-special{margin-top:12px;color:var(--ink);font-size:12px;line-height:1.45}
+    .restaurant-special strong{color:var(--orange-dark)}
+    .status-message,.empty-state{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:16px;color:var(--muted);margin:0 0 18px}
+    .status-message.error,.chat-message.error{color:#8e321e;background:#fff0eb;border-color:#f2c0ae}
+    .status-message[hidden]{display:none}
+    .loading{opacity:.62;pointer-events:none}
+    .category-count{font-size:11px;color:var(--muted)}
+    .chat-message{white-space:pre-wrap;overflow-wrap:anywhere}
+    .chat-message.pending{color:var(--muted);font-style:italic}
+    .chat-form button:disabled{opacity:.55;cursor:wait}
+    .auth-gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;overflow-y:auto;background:rgba(40,37,31,.6);backdrop-filter:blur(6px)}
+    .auth-gate[hidden]{display:none}
+    .auth-card{width:min(440px,100%);max-height:calc(100vh - 40px);overflow-y:auto;border-radius:22px;background:var(--paper);padding:26px;box-shadow:0 22px 70px rgba(30,24,17,.25)}
+    .auth-card h2{font-family:"Playfair Display",serif;margin:0 0 8px}
+    .auth-card p{color:var(--muted);font-size:14px;margin:0 0 18px}
+    .auth-card label{display:block;font-size:12px;font-weight:700;margin:12px 0 5px}
+    .auth-card input,.auth-card select{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:white;padding:0 12px}
+    .auth-card button{width:100%;height:46px;border:0;border-radius:12px;background:var(--orange);color:white;font-weight:700;margin-top:16px}
+    .auth-error{color:#8e321e;font-size:13px;margin-top:10px}
+    .modal-layer{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:18px;background:rgba(40,37,31,.55);backdrop-filter:blur(5px)}
+    .modal-layer[hidden]{display:none}
+    .modal-card{position:relative;width:min(520px,100%);max-height:calc(100vh - 36px);overflow:auto;border:1px solid var(--line);border-radius:20px;background:var(--paper);padding:24px;box-shadow:0 22px 70px rgba(30,24,17,.25)}
+    .modal-card h2{font-family:"Playfair Display",serif;margin:0 0 16px}
+    .modal-close{position:absolute;right:16px;top:16px;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:white}
+    .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .profile-grid label{display:block;font-size:12px;font-weight:700}
+    .profile-grid input,.profile-grid select{width:100%;height:42px;margin-top:5px;border:1px solid var(--line);border-radius:9px;background:white;padding:0 10px}
+    .modal-primary{width:100%;height:46px;margin-top:16px;border:0;border-radius:11px;background:var(--orange);color:white;font-weight:700}
+    .order-card{border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0}
+    .order-card header{display:flex;justify-content:space-between;font-weight:700}
+    .order-card p{color:var(--muted);font-size:13px;white-space:pre-wrap}
+    .order-actions{display:flex;gap:8px}
+    .order-actions button{border:1px solid var(--line);border-radius:8px;background:white;padding:7px 10px}
+    .dialog-error{margin-top:10px;color:#8e321e;font-size:13px}
     @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
     @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
     @media(max-width:1180px){.app{grid-template-columns:minmax(560px,1fr) 330px}.main{padding-left:24px;padding-right:24px}.cart-panel{padding-left:18px;padding-right:18px}.stats{gap:8px}.stat{min-width:68px}.dish-grid{grid-template-columns:repeat(3,minmax(150px,1fr))}}
+    @media(max-width:1180px){.restaurant-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:900px){.app{display:block;overflow:auto;min-height:100vh}.main{height:auto;overflow:visible;padding:18px}.cart-panel{display:none}.cart-panel.mobile-open{display:flex;position:fixed;inset:0 0 0 auto;width:min(390px,92vw);z-index:30}.top-actions .search-action{display:none}.categories{display:flex;overflow-x:auto;padding-bottom:6px}.category{min-width:118px}.dish-grid{grid-template-columns:repeat(2,minmax(150px,1fr))}.stats{display:none}.hero-inner{padding:22px}.brand-mark{width:72px;height:72px;font-size:17px}.hero-copy h1{font-size:27px}}
-    @media(max-width:560px){.main{padding:12px}.topbar{gap:8px}.menu-button{display:none}.search{max-width:none}.profile{display:none}.hero{min-height:170px}.hero-inner{align-items:flex-end}.brand-mark{position:absolute;right:18px;top:18px;width:62px;height:62px}.hero-copy{padding-right:60px}.hero-copy h1{font-size:23px}.categories{gap:8px}.category{min-width:104px;height:112px}.category img{width:58px;height:58px}.dish-grid{grid-template-columns:repeat(2,minmax(135px,1fr));gap:10px}.dish{min-height:290px;padding:10px}.dish-image-wrap{height:125px}.dish h3{font-size:14px}.rating-line{gap:5px}.genie{right:16px;bottom:16px}}
+    @media(max-width:560px){.main{padding:12px}.topbar{height:auto;min-height:58px;gap:8px;flex-wrap:wrap}.menu-button{display:none}.search{max-width:none;flex-basis:100%}.cuisine-filter{max-width:none;flex:1}.profile{display:none}.hero{min-height:170px}.hero-inner{align-items:flex-end}.brand-mark{position:absolute;right:18px;top:18px;width:62px;height:62px}.hero-copy{padding-right:60px}.hero-copy h1{font-size:23px}.categories{gap:8px}.category{min-width:104px;height:112px}.category img{width:58px;height:58px}.dish-grid{grid-template-columns:repeat(2,minmax(135px,1fr));gap:10px}.dish{min-height:290px;padding:10px}.dish-image-wrap{height:125px}.dish h3{font-size:14px}.rating-line{gap:5px}.genie{right:16px;bottom:16px}.restaurant-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="appRoot" hidden>
     <main class="main">
       <header class="topbar">
         <button class="icon-button menu-button" aria-label="Menu"><i data-lucide="menu"></i></button>
-        <label class="search"><i data-lucide="search"></i><input id="search" placeholder="Search dishes"></label>
+        <label class="search"><i data-lucide="search"></i><input id="search" placeholder="Search restaurants or dishes" aria-label="Search restaurants or dishes"></label>
+        <select id="cuisineFilter" class="cuisine-filter" aria-label="Filter by cuisine">
+          <option value="">All cuisines</option><option>South Indian</option><option>North Indian</option><option>Biryani</option><option>Chinese</option><option>Seafood</option><option>Street Food</option><option>Healthy</option><option>Desserts</option>
+        </select>
         <div class="top-actions">
           <button class="icon-button search-action" aria-label="Notifications"><i data-lucide="bell"></i></button>
-          <img class="profile" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80" alt="Profile">
+          <button class="icon-button" id="profileButton" aria-label="Edit profile"><i data-lucide="user-round"></i></button>
+          <button class="icon-button" id="ordersButton" aria-label="Order history"><i data-lucide="receipt-text"></i></button>
+          <button class="icon-button" id="logoutButton" aria-label="Sign out"><i data-lucide="log-out"></i></button>
           <button class="icon-button cart-top" id="mobileCart" aria-label="Open cart"><i data-lucide="shopping-bag"></i><span class="cart-count" id="cartCount">0</span></button>
         </div>
       </header>
+      <div class="food-filters" aria-label="Food filters">
+        <select id="dietFilter" aria-label="Filter by food type"><option value="">All food types</option><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="nonveg">Non-vegetarian</option><option value="egg">Egg</option></select>
+        <select id="spiceFilter" aria-label="Filter by spice level"><option value="">Any spice level</option><option value="0">No spice</option><option value="1">Mild</option><option value="2">Medium</option><option value="3">Spicy</option><option value="4">Very spicy</option><option value="5">Extra spicy</option></select>
+        <select id="restaurantSort" aria-label="Sort restaurants"><option value="rating">Top rated</option><option value="distance">Nearest</option><option value="eta">Fastest delivery</option></select>
+      </div>
       <div class="breadcrumb"><span>Restaurants</span><i data-lucide="chevron-right" style="width:14px"></i><b id="storeName">Loading…</b></div>
       <section class="hero">
         <div class="hero-inner">
           <div class="brand-mark" id="brandMark">Fresh<br>Kitchen</div>
           <div class="hero-copy"><h1 id="heroName">Fresh Kitchen</h1><p id="heroSub">Seasonal flavours, thoughtfully prepared</p><span class="open-pill"><span class="open-dot"></span><span id="openStatus">Open now</span></span></div>
-          <div class="stats"><div class="stat"><strong id="totalItems">24</strong><span>Menu items</span></div><div class="stat"><strong id="categoryCount">06</strong><span>Categories</span></div><div class="stat"><strong id="outletCount">01</strong><span>Location</span></div></div>
+          <div class="stats"><div class="stat"><strong id="totalItems">24</strong><span>Menu items</span></div><div class="stat"><strong id="categoryCount">06</strong><span>Categories</span></div><div class="stat"><strong id="outletCount">01</strong><span>Results</span></div></div>
         </div>
+      </section>
+      <div id="statusMessage" class="status-message" role="status" aria-live="polite" hidden></div>
+      <section aria-labelledby="restaurantsHeading">
+        <div class="section-head"><h2 id="restaurantsHeading">Restaurants for you</h2><button id="clearSearch" type="button">Clear filters</button></div>
+        <div class="restaurant-grid" id="restaurantGrid" aria-live="polite"></div>
       </section>
       <div class="section-head"><h2>What are you craving?</h2><button id="viewAll">View all <i data-lucide="arrow-right" style="width:16px"></i></button></div>
       <div class="categories" id="categories"></div>
       <div class="section-head"><h2>Popular dishes</h2><button id="sortRating">Top rated <i data-lucide="chevron-down" style="width:16px"></i></button></div>
-      <div class="dish-grid" id="dishGrid"></div>
+      <div class="dish-grid" id="dishGrid" aria-live="polite"></div>
     </main>
     <aside class="cart-panel" id="cartPanel">
       <div class="cart-head"><h2>Your order</h2><button class="close-cart" id="closeCart" aria-label="Close cart"><i data-lucide="x"></i></button></div>
@@ -150,16 +213,74 @@
       </div>
     </aside>
   </div>
-  <button class="genie" id="genieButton" aria-label="Open Genie assistant"><i data-lucide="sparkles"></i></button>
-  <section class="genie-panel" id="geniePanel" aria-label="Genie assistant">
-    <header class="genie-head"><strong><i data-lucide="sparkles" style="width:17px"></i> Genie assistant</strong><button id="closeGenie" aria-label="Close"><i data-lucide="x" style="width:18px"></i></button></header>
+  <button class="genie" id="genieButton" aria-label="Open Genie assistant" hidden><i data-lucide="sparkles"></i></button>
+  <section class="genie-panel" id="geniePanel" aria-label="Genie assistant" hidden>
+    <header class="genie-head"><strong><i data-lucide="sparkles" style="width:17px"></i> Genie assistant</strong><label class="genie-language">Language<select id="chatLanguage" aria-label="Response language"><option>English</option><option>Hindi</option><option>Kannada</option><option>Tamil</option></select></label><button id="closeGenie" aria-label="Close"><i data-lucide="x" style="width:18px"></i></button></header>
     <div class="chat-log" id="chatLog"><div class="chat-message">Tell me what you’re in the mood for.</div></div>
     <form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Ask Genie…"><button aria-label="Send"><i data-lucide="send" style="width:17px"></i></button></form>
   </section>
+  <section class="auth-gate" id="authGate" hidden aria-label="Sign in to Twiggy Genie">
+    <form class="auth-card" id="authForm">
+      <h2>Welcome to Twiggy Genie</h2><p>Sign in or create an account to see restaurants and build your order.</p>
+      <label for="authMode">Account</label><select id="authMode"><option value="login">Sign in</option><option value="signup">Create account</option></select>
+      <label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required>
+      <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
+      <div id="signupFields" hidden>
+        <label for="authCity">Delivery city</label><select id="authCity"><option>Bengaluru</option><option>Chennai</option><option>Delhi</option><option>Hyderabad</option><option>Mumbai</option><option>Pune</option></select>
+        <label for="authDiet">Food preference</label><select id="authDiet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option></select>
+        <label for="authAllergens">Allergens to avoid (comma separated)</label><input id="authAllergens" autocomplete="off">
+      </div>
+      <div id="authError" class="auth-error" role="alert"></div>
+      <button id="authSubmit" type="submit">Sign in</button>
+    </form>
+  </section>
+  <section class="modal-layer" id="profileLayer" hidden role="dialog" aria-modal="true" aria-labelledby="profileHeading">
+    <form class="modal-card" id="profileForm">
+      <button class="modal-close" type="button" data-close="profileLayer" aria-label="Close profile"><i data-lucide="x"></i></button>
+      <h2 id="profileHeading">Your profile</h2>
+      <div class="profile-grid">
+        <label>City<select id="profileCity"><option>Bengaluru</option><option>Chennai</option><option>Delhi</option><option>Hyderabad</option><option>Mumbai</option><option>Pune</option></select></label>
+        <label>Diet<select id="profileDiet"><option value="veg">Vegetarian</option><option value="nonveg">Non-vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option></select></label>
+        <label>Allergens (comma separated)<input id="profileAllergens" maxlength="400"></label>
+        <label>Default budget (₹)<input id="profileBudget" type="number" min="0" max="100000" required></label>
+        <label style="grid-column:1/-1">Delivery address<input id="profileAddress" maxlength="250"></label>
+        <label>Latitude (optional)<input id="profileLat" type="number" min="-90" max="90" step="any"></label>
+        <label>Longitude (optional)<input id="profileLng" type="number" min="-180" max="180" step="any"></label>
+      </div>
+      <div id="profileError" class="dialog-error" role="alert"></div>
+      <button class="modal-primary" type="submit">Save profile</button>
+    </form>
+  </section>
+  <section class="modal-layer" id="ordersLayer" hidden role="dialog" aria-modal="true" aria-labelledby="ordersHeading">
+    <div class="modal-card">
+      <button class="modal-close" type="button" data-close="ordersLayer" aria-label="Close order history"><i data-lucide="x"></i></button>
+      <h2 id="ordersHeading">Order history</h2>
+      <div id="ordersList" aria-live="polite"></div>
+      <div id="ordersError" class="dialog-error" role="alert"></div>
+    </div>
+  </section>
   <script>
-    let token='', restaurantId='', menuItems=[];
+    let token=sessionStorage.getItem('twiggy_token')||'', restaurantId='', menuItems=[], restaurantItems=[], selectedCategory='', searchTimer;
     const $=id=>document.getElementById(id);
     const headers=()=>({'content-type':'application/json',authorization:'Bearer '+token});
+    async function api(url,options={}){
+      const response=await fetch(url,{...options,headers:{...headers(),...(options.headers||{})}});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok){
+        const detail=Array.isArray(data.detail)?data.detail.map(item=>item.msg||'Invalid input').join('; '):data.detail;
+        throw new Error(detail||data.error||'The request could not be completed.');
+      }
+      return data;
+    }
+    function showStatus(message,error=false){
+      const box=$('statusMessage');
+      box.textContent=message;
+      box.classList.toggle('error',error);
+      box.hidden=!message;
+    }
+    function escapeHTML(value){
+      return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
     const fallbackDishImage='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" viewBox="0 0 700 700"><rect width="700" height="700" rx="48" fill="#f7efe1"/><circle cx="350" cy="300" r="150" fill="#e8d7bc"/><circle cx="350" cy="300" r="112" fill="#fffaf2"/><path d="M260 420h180c35 0 64 29 64 64v12H196v-12c0-35 29-64 64-64z" fill="#e86f38"/><text x="350" y="590" text-anchor="middle" font-family="Arial" font-size="38" fill="#817c72">Dish image</text></svg>');
     const dishImages={
       dosa:'https://commons.wikimedia.org/wiki/Special:FilePath/Masala_Dosa.jpg?width=700',
@@ -182,47 +303,128 @@
       dessert:'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=700&q=82',
       drink:'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=700&q=82'
     };
-    const categories=[
-      {name:'South Indian',img:'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=200&q=80'},
-      {name:'Healthy',img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=200&q=80'},
-      {name:'Pizza',img:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=200&q=80'},
-      {name:'Main Course',img:'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=200&q=80'},
-      {name:'Beverages',img:'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=200&q=80'},
-      {name:'Desserts',img:'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=200&q=80'}
-    ];
+    const categoryImages={
+      'South Indian':'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=200&q=80',
+      Healthy:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=200&q=80',
+      Snacks:'https://images.unsplash.com/photo-1626132647523-66f5bf380027?auto=format&fit=crop&w=200&q=80',
+      'Main Course':'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=200&q=80',
+      Desserts:'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=200&q=80'
+    };
     async function init(){
-      const tr=await fetch('/api/eval/token',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({diet:'veg',city:'Bengaluru',allergens:[],budget:500})});
-      token=(await tr.json()).token;
-      await loadStore();
-      await refreshCart();
+      try{
+        if(token){
+          try{
+            await api('/api/profile');
+            await startApplication();
+            return;
+          }catch{
+            token='';
+            sessionStorage.removeItem('twiggy_token');
+          }
+        }
+        const response=await fetch('/api/eval/token',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({diet:'veg',city:'Bengaluru',allergens:[],budget:500})});
+        if(response.status===404){$('authGate').hidden=false;return}
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(data.detail||'Could not start your session.');
+        token=data.token;
+        sessionStorage.setItem('twiggy_token',token);
+        await startApplication();
+      }catch(error){
+        $('authGate').hidden=false;
+        $('authError').textContent=error.message||'Could not connect to Twiggy Genie. Please try again.';
+      }
+    }
+    async function startApplication(){
+      await Promise.all([loadRestaurants(true),refreshCart()]);
+      $('appRoot').hidden=false;
+      $('genieButton').hidden=false;
+      $('geniePanel').hidden=false;
+      $('authGate').hidden=true;
       lucide.createIcons();
     }
-    async function loadStore(){
-      const rs=await (await fetch('/api/restaurants',{headers:headers()})).json();
-      const restaurant=(rs.value||rs)[0];
-      if(!restaurant)return;
+    async function loadRestaurants(selectFirst=false){
+      $('restaurantGrid').classList.add('loading');
+      const params=new URLSearchParams();
+      const query=$('search').value.trim();
+      const cuisine=$('cuisineFilter').value;
+      const diet=$('dietFilter').value;
+      const spice=$('spiceFilter').value;
+      params.set('sort_by',$('restaurantSort').value);
+      if(query)params.set('q',query);
+      if(cuisine)params.set('cuisine',cuisine);
+      if(diet==='veg')params.set('veg_only','true');
+      if(diet==='jain')params.set('jain_only','true');
+      if(diet==='nonveg')params.set('nonveg_only','true');
+      if(diet==='egg')params.set('egg_only','true');
+      if(spice!==''){params.set('min_spice',spice);params.set('max_spice',spice)}
+      if(selectedCategory)params.set('category',selectedCategory);
+      try{
+        const restaurants=await api('/api/restaurants?'+params.toString());
+        restaurantItems=restaurants;
+        $('outletCount').textContent=String(restaurants.length).padStart(2,'0');
+        renderRestaurants();
+        if(!restaurants.length){
+          $('restaurantGrid').innerHTML='<div class="empty-state">No restaurants match those filters. Try another name, dish, or cuisine.</div>';
+          renderDishes([]);
+          showStatus('');
+          return;
+        }
+        const current=restaurants.find(r=>r.id===restaurantId);
+        if(selectFirst||!current)await loadStore(current||restaurants[0]);
+        else renderDishes(menuItems);
+        showStatus('');
+      }finally{
+        $('restaurantGrid').classList.remove('loading');
+      }
+    }
+    async function loadStore(restaurant){
+      showStatus('Loading menu…');
+      const [details,menu]=await Promise.all([
+        api('/api/restaurants/'+encodeURIComponent(restaurant.id)),
+        api('/api/restaurants/'+encodeURIComponent(restaurant.id)+'/menu')
+      ]);
       restaurantId=restaurant.id;
-      $('storeName').textContent=restaurant.name;
-      $('heroName').textContent=restaurant.name;
-      $('brandMark').innerHTML=restaurant.name.split(' ').slice(0,2).join('<br>');
-      $('heroSub').textContent=restaurant.cuisine+' · Fresh ingredients, made to order';
-      $('openStatus').textContent=restaurant.is_open?'Open now':'Closed';
-      $('deliveryName').textContent=restaurant.name;
-      const menu=await (await fetch('/api/restaurants/'+restaurantId+'/menu',{headers:headers()})).json();
-      menuItems=(menu.value||menu);
+      menuItems=menu;
+      $('storeName').textContent=details.name;
+      $('heroName').textContent=details.name;
+      $('brandMark').textContent=details.name.split(' ').slice(0,2).join(' ');
+      $('heroSub').textContent=details.cuisine+' · '+details.city+' · '+details.price_band+' pricing';
+      $('openStatus').textContent=details.open_now?'Open now':'Closed';
+      $('deliveryName').textContent=details.name;
       $('totalItems').textContent=String(menuItems.length).padStart(2,'0');
       renderCategories();
-      renderDishes(menuItems.slice(0,8));
+      renderRestaurants();
+      renderDishes(menuItems);
+      showStatus('');
+    }
+    function renderRestaurants(){
+      $('restaurantGrid').innerHTML=restaurantItems.map(r=>{
+        const dish=r.top_dishes&&r.top_dishes[0];
+        return `<button type="button" class="restaurant-card ${r.id===restaurantId?'selected':''}" data-id="${escapeHTML(r.id)}">
+          <img class="restaurant-image" src="${dish?imageFor(dish):dishImages.paneer}" alt="" onerror="imageErrorHandler(this)">
+          <div class="restaurant-copy"><h3>${escapeHTML(r.name)}</h3>
+          <div class="restaurant-meta"><span>${escapeHTML(r.cuisine)}</span><span>★ ${Number(r.rating).toFixed(1)}</span><span>${Number(r.distance_km||0).toFixed(1)} km</span><span>${Number(r.eta_minutes||0)} min</span><span>${r.open_now?'Open':'Closed'}</span></div>
+          <div class="restaurant-special">${dish?`Popular: ${escapeHTML(dish.name)} · <strong>₹${Number(dish.price)}</strong>`:'No matching safe dishes in this menu'}</div></div>
+        </button>`;
+      }).join('');
+      document.querySelectorAll('.restaurant-card').forEach(button=>button.onclick=async()=>{
+        try{await loadStore(restaurantItems.find(r=>r.id===button.dataset.id));showStatus('')}
+        catch(error){showStatus(error.message,true)}
+      });
     }
     function renderCategories(){
-      $('categories').innerHTML=categories.map((c,i)=>`<button class="category ${i===0?'active':''}" data-name="${c.name}"><img src="${c.img}" alt="${c.name}"><span>${c.name}</span></button>`).join('');
+      const available=[...new Set(menuItems.map(d=>d.food_category).filter(Boolean))].sort();
+      const categoryList=[{name:'All menu',value:''},...available.map(name=>({name,value:name}))];
+      $('categoryCount').textContent=String(available.length).padStart(2,'0');
+      $('categories').innerHTML=categoryList.map((c,i)=>{
+        const image=c.value?categoryImages[c.value]:dishImages.biryani;
+        return `<button type="button" class="category ${selectedCategory===c.value?'active':''}" data-name="${escapeHTML(c.value)}"><img src="${image}" alt=""><span>${escapeHTML(c.name)}</span><small class="category-count">${c.value?menuItems.filter(d=>d.food_category===c.value).length:menuItems.length}</small></button>`;
+      }).join('');
       document.querySelectorAll('.category').forEach(b=>{
         b.onclick=()=>{
-          document.querySelectorAll('.category').forEach(x=>x.classList.remove('active'));
-          b.classList.add('active');
-          const name=b.dataset.name;
-          const matches=menuItems.filter(d=>d.name.toLowerCase().includes(name.toLowerCase().split(' ')[0])).slice(0,8);
-          renderDishes(matches.length?matches:menuItems.slice(0,8));
+          selectedCategory=b.dataset.name;
+          renderCategories();
+          loadRestaurants().catch(error=>showStatus(error.message,true));
         };
       });
     }
@@ -266,30 +468,45 @@
       img.src=fallbackDishImage;
     }
     function renderDishes(dishes){
-      const unique=[];
-      const seen=new Set();
-      for(const d of dishes){
-        const key=baseDishName(d.name).toLowerCase();
-        if(!seen.has(key)){seen.add(key);unique.push(d)}
-        if(unique.length===4)break;
+      const query=$('search').value.trim().toLowerCase();
+      const selectedRestaurant=restaurantItems.find(r=>r.id===restaurantId);
+      const restaurantMatch=Boolean(query&&selectedRestaurant&&selectedRestaurant.name.toLowerCase().includes(query));
+      const diet=$('dietFilter').value,spice=$('spiceFilter').value;
+      const matches=dishes.filter(d=>(!query||restaurantMatch||d.name.toLowerCase().includes(query))
+        &&(!selectedCategory||d.food_category===selectedCategory)
+        &&(!diet||(diet==='jain'?d.jain_friendly:d.veg_type===diet))
+        &&(spice===''||Number(d.spice_level)===Number(spice)));
+      if(!matches.length){
+        $('dishGrid').innerHTML='<div class="empty-state">No dishes match this search in the selected restaurant.</div>';
+        return;
       }
-      $('dishGrid').innerHTML=unique.map((d,i)=>`
+      $('dishGrid').innerHTML=matches.slice(0,40).map((d,i)=>`
         <article class="dish ${i===1?'featured':''}">
-          <span class="veg-mark" title="${d.veg_type}"><i data-lucide="${d.veg_type==='veg'?'leaf':'drumstick'}" style="width:14px"></i></span>
-          <div class="dish-image-wrap"><img class="dish-img" src="${imageFor(d)}" alt="${d.name}" onerror="imageErrorHandler(this)"></div>
-          <h3>${d.name}</h3>
-          <div class="rating-line"><span class="rating"><i data-lucide="star" style="width:13px;fill:currentColor"></i>${d.rating.toFixed(1)}</span><span>•</span><span>${d.eta_minutes||d.prep_minutes+20} min</span></div>
-          <div class="dish-footer"><span class="price">₹${d.price}</span><button class="add" data-id="${d.id}" aria-label="Add ${d.name}"><i data-lucide="plus" style="width:20px"></i></button></div>
+          <span class="veg-mark" title="${escapeHTML(d.veg_type)}"><i data-lucide="${d.veg_type==='veg'?'leaf':'drumstick'}" style="width:14px"></i></span>
+          <div class="dish-image-wrap"><img class="dish-img" src="${imageFor(d)}" alt="${escapeHTML(d.name)}" onerror="imageErrorHandler(this)"></div>
+          <h3>${escapeHTML(d.name)}</h3>
+          <div class="rating-line"><span class="rating"><i data-lucide="star" style="width:13px;fill:currentColor"></i>${Number(d.rating).toFixed(1)}</span><span>•</span><span>${d.eta_minutes||d.prep_minutes+20} min</span><span>•</span><span>${escapeHTML(d.food_category||'')}</span></div>
+          <div class="dish-footer"><span class="price">₹${Number(d.price)}</span><button class="add" data-id="${escapeHTML(d.id)}" aria-label="Add ${escapeHTML(d.name)}"><i data-lucide="plus" style="width:20px"></i></button></div>
         </article>`).join('');
-      document.querySelectorAll('.add').forEach(b=>b.onclick=()=>addItem(b.dataset.id,1));
+      document.querySelectorAll('.add').forEach(b=>b.onclick=()=>addCartItem(b.dataset.id,1));
       lucide.createIcons();
     }
     async function addItem(id,qty){
-      await fetch('/api/cart',{method:'POST',headers:headers(),body:JSON.stringify({dish_id:id,quantity:qty})});
-      await refreshCart();
+      try{
+        await api('/api/cart',{method:'POST',body:JSON.stringify({dish_id:id,quantity:qty})});
+        await refreshCart();
+        showStatus('');
+      }catch(error){showStatus(error.message,true)}
+    }
+    async function addCartItem(id,qty){
+      try{
+        await api('/api/cart/add',{method:'POST',body:JSON.stringify({dish_id:id,quantity:qty})});
+        await refreshCart();
+        showStatus('');
+      }catch(error){showStatus(error.message,true)}
     }
     async function refreshCart(){
-      const c=await (await fetch('/api/cart',{headers:headers()})).json();
+      const c=await api('/api/cart');
       const items=c.items||[], count=items.reduce((n,i)=>n+i.qty,0);
       $('cartCount').textContent=count;
       if(!items.length){$('cartItems').innerHTML='<div class="empty-cart"><i data-lucide="shopping-basket"></i><strong>Your basket is empty</strong><span>Add a favourite dish to begin</span></div>'}
@@ -297,15 +514,15 @@
         const dish=menuItems.find(d=>d.id===i.dish_id)||i;
         return `
         <div class="cart-line">
-          <img src="${imageFor(dish)}" alt="${i.name}" onerror="imageErrorHandler(this)">
-          <div><div class="cart-name">${i.name}</div><div class="qty"><button data-id="${i.dish_id}" data-delta="-1" aria-label="Decrease"><i data-lucide="minus" style="width:13px"></i></button><span>${i.qty}</span><button data-id="${i.dish_id}" data-delta="1" aria-label="Increase"><i data-lucide="plus" style="width:13px"></i></button></div></div>
-          <div><div class="cart-price">₹${i.price*i.qty}</div><button class="remove" data-id="${i.dish_id}" aria-label="Remove"><i data-lucide="trash-2" style="width:14px"></i></button></div>
+          <img src="${imageFor(dish)}" alt="${escapeHTML(i.name)}" onerror="imageErrorHandler(this)">
+          <div><div class="cart-name">${escapeHTML(i.name)}</div><div class="qty"><button data-id="${escapeHTML(i.dish_id)}" data-delta="-1" aria-label="Decrease"><i data-lucide="minus" style="width:13px"></i></button><span>${i.qty}</span><button data-id="${escapeHTML(i.dish_id)}" data-delta="1" aria-label="Increase"><i data-lucide="plus" style="width:13px"></i></button></div></div>
+          <div><div class="cart-price">₹${i.price*i.qty}</div><button class="remove" data-id="${escapeHTML(i.dish_id)}" aria-label="Remove"><i data-lucide="trash-2" style="width:14px"></i></button></div>
         </div>`}).join('');
       }
-      const subtotal=c.total||0, fee=subtotal?40:0;
+      const subtotal=c.total||0, fee=c.delivery_fee||0;
       $('subtotal').textContent='₹'+subtotal;
-      $('deliveryFee').textContent=subtotal?'₹40':'₹0';
-      $('final').textContent='₹'+(subtotal+fee);
+      $('deliveryFee').textContent='₹'+fee;
+      $('final').textContent='₹'+(c.grand_total??(subtotal+fee));
       $('deliveryEta').textContent=subtotal?((c.eta_minutes||30)+'–'+((c.eta_minutes||30)+10)+' min delivery'):'Ready in 25–35 min';
       document.querySelectorAll('.qty button').forEach(b=>b.onclick=async()=>{
         const delta=Number(b.dataset.delta), item=items.find(i=>i.dish_id===b.dataset.id);
@@ -314,33 +531,205 @@
       document.querySelectorAll('.remove').forEach(b=>b.onclick=()=>addItem(b.dataset.id,0));
       lucide.createIcons();
     }
-    $('search').addEventListener('input',e=>{
-      const q=e.target.value.trim().toLowerCase();
-      const matches=q?menuItems.filter(d=>d.name.toLowerCase().includes(q)):menuItems;
-      renderDishes(matches.slice(0,8));
+    $('search').addEventListener('input',()=>{
+      renderDishes(menuItems);
+      clearTimeout(searchTimer);
+      searchTimer=setTimeout(()=>loadRestaurants().catch(error=>showStatus(error.message,true)),250);
     });
+    $('cuisineFilter').onchange=()=>loadRestaurants().catch(error=>showStatus(error.message,true));
+    $('dietFilter').onchange=()=>loadRestaurants().catch(error=>showStatus(error.message,true));
+    $('spiceFilter').onchange=()=>loadRestaurants().catch(error=>showStatus(error.message,true));
+    $('restaurantSort').onchange=()=>loadRestaurants().catch(error=>showStatus(error.message,true));
+    $('clearSearch').onclick=()=>{
+      $('search').value='';
+      $('cuisineFilter').value='';
+      $('dietFilter').value='';
+      $('spiceFilter').value='';
+      $('restaurantSort').value='rating';
+      selectedCategory='';
+      renderCategories();
+      loadRestaurants(true).catch(error=>showStatus(error.message,true));
+    };
+    $('viewAll').onclick=()=>$('clearSearch').click();
+    $('sortRating').onclick=()=>renderDishes([...menuItems].sort((a,b)=>b.rating-a.rating));
     $('checkout').onclick=async()=>{
       if(!token)return;
-      const preview=await (await fetch('/api/orders/preview',{method:'POST',headers:headers()})).json();
-      if(preview.error){alert(preview.error);return}
-      if(preview.confirmation_id&&confirm('Place this order for ₹'+preview.total+'?')){
-        const order=await(await fetch('/api/orders',{method:'POST',headers:headers(),body:JSON.stringify({confirmation_id:preview.confirmation_id,confirm_high_value:false})})).json();
-        if(order.order_id){alert('Order placed! '+order.order_id);await refreshCart()}
-        else alert(order.error||'Unable to place order');
-      }
+      try{
+        const preview=await api('/api/orders/preview',{method:'POST'});
+        if(!confirm('Review and place this order for ₹'+preview.total+'?'))return;
+        let order;
+        try{order=await api('/api/orders',{method:'POST',body:JSON.stringify({confirmation_id:preview.confirmation_id,confirm_high_value:false})})}
+        catch(error){
+          if(!confirm(error.message+'\n\nConfirm this over-budget or high-value order a second time?'))throw error;
+          order=await api('/api/orders',{method:'POST',body:JSON.stringify({confirmation_id:preview.confirmation_id,confirm_high_value:true})});
+        }
+        showStatus('Order placed: '+order.order_id);
+        await refreshCart();
+      }catch(error){showStatus(error.message,true)}
     };
     $('genieButton').onclick=()=>{$('geniePanel').classList.toggle('open');if($('geniePanel').classList.contains('open'))$('chatInput').focus()};
     $('closeGenie').onclick=()=>$('geniePanel').classList.remove('open');
+    function addChatMessage(text,kind=''){
+      const message=document.createElement('div');
+      message.className='chat-message '+kind;
+      message.textContent=text;
+      $('chatLog').appendChild(message);
+      $('chatLog').scrollTop=$('chatLog').scrollHeight;
+      return message;
+    }
     $('chatForm').onsubmit=async e=>{
-      e.preventDefault();const input=$('chatInput'),text=input.value.trim();if(!text)return;
-      const log=$('chatLog');log.insertAdjacentHTML('beforeend','<div class="chat-message me">'+text.replace(/</g,'&lt;')+'</div>');input.value='';
-      const r=await fetch('/api/chat',{method:'POST',headers:headers(),body:JSON.stringify({message:text})});
-      const reader=r.body.pipeThrough(new TextDecoderStream()).getReader(), decoder='';
-      let buffer='';
-      for(;;){const{value,done}=await reader.read();if(done)break;buffer+=value;const parts=buffer.split('\n\n');buffer=parts.pop();for(const p of parts){if(p.startsWith('data: ')){try{const v=JSON.parse(p.slice(6));if(v.type==='reply')log.insertAdjacentHTML('beforeend','<div class="chat-message">'+v.text.replace(/</g,'&lt;')+'</div>')}catch{}}}}
-      log.scrollTop=log.scrollHeight;await refreshCart();
+      e.preventDefault();
+      const input=$('chatInput'),text=input.value.trim(),send=$('chatForm').querySelector('button');
+      if(!text||send.disabled)return;
+      addChatMessage(text,'me');
+      input.value='';
+      send.disabled=true;
+      const pending=addChatMessage('Genie is checking the menu…','pending');
+      try{
+        const response=await fetch('/api/chat',{method:'POST',headers:headers(),body:JSON.stringify({message:text,language:$('chatLanguage').value})});
+        if(!response.ok){
+          const error=await response.json().catch(()=>({}));
+          throw new Error(error.detail||error.error||'Genie could not complete that request.');
+        }
+        const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+        let buffer='',received=false;
+        const processBlock=async block=>{
+          for(const line of block.split(/\r?\n/)){
+            if(!line.startsWith('data: '))continue;
+            const event=JSON.parse(line.slice(6));
+            if(event.type==='reply'){pending.remove();addChatMessage(event.text||'I could not find a response.');received=true}
+            else if(event.type==='error'){pending.remove();addChatMessage(event.message||'Genie could not complete that request.','error');received=true}
+            else if(event.type==='notice'){addChatMessage(event.message||'AI is temporarily unavailable; supported menu and cart actions still work.','notice')}
+            else if(event.type==='tool'&&event.ok&&['add_cart_item','add_to_cart','replace_cart_item','clear_cart'].includes(event.name)){
+              try{await refreshCart()}catch(error){showStatus('The cart changed, but could not be refreshed: '+error.message,true)}
+            }
+          }
+        };
+        for(;;){
+          const{value,done}=await reader.read();
+          if(done)break;
+          buffer+=value;
+          const blocks=buffer.split(/\r?\n\r?\n/);
+          buffer=blocks.pop();
+          for(const block of blocks)await processBlock(block);
+        }
+        if(buffer.trim())await processBlock(buffer);
+        if(!received){pending.remove();addChatMessage('Genie did not return a response. Please try again.','error')}
+        await refreshCart();
+      }catch(error){pending.remove();addChatMessage(error.message||'Genie could not connect. Please try again.','error')}
+      finally{send.disabled=false;input.focus()}
     };
-    $('mobileCart').onclick=()=> $('cartPanel').classList.toggle('mobile-open');
+    $('authMode').onchange=()=>{
+      const signup=$('authMode').value==='signup';
+      $('signupFields').hidden=!signup;
+      $('authPassword').autocomplete=signup?'new-password':'current-password';
+      $('authSubmit').textContent=signup?'Create account':'Sign in';
+    };
+    $('authForm').onsubmit=async e=>{
+      e.preventDefault();
+      const signup=$('authMode').value==='signup',errorBox=$('authError'),button=$('authSubmit');
+      errorBox.textContent='';
+      button.disabled=true;
+      try{
+        const credentials={email:$('authEmail').value.trim(),password:$('authPassword').value};
+        const payload=signup?{
+          ...credentials,
+          profile:{
+            city:$('authCity').value,
+            diet:$('authDiet').value,
+            allergens:$('authAllergens').value.split(',').map(value=>value.trim()).filter(Boolean),
+            budget:500
+          }
+        }:credentials;
+        const result=await api(signup?'/api/signup':'/api/login',{method:'POST',body:JSON.stringify(payload)});
+        token=result.token;
+        sessionStorage.setItem('twiggy_token',token);
+        await startApplication();
+      }catch(error){errorBox.textContent=error.message||'Could not sign in. Please try again.'}
+      finally{button.disabled=false}
+    };
+    $('profileButton').onclick=async()=>{
+      $('profileError').textContent='';
+      try{
+        const p=await api('/api/profile');
+        $('profileCity').value=p.city;
+        $('profileDiet').value=p.diet;
+        $('profileAllergens').value=(p.allergens||[]).join(', ');
+        $('profileBudget').value=p.budget??500;
+        $('profileAddress').value=p.address||'';
+        $('profileLat').value=p.lat??'';
+        $('profileLng').value=p.lng??'';
+        $('profileLayer').hidden=false;
+      }catch(error){showStatus(error.message,true)}
+    };
+    $('profileForm').onsubmit=async e=>{
+      e.preventDefault();
+      $('profileError').textContent='';
+      const lat=$('profileLat').value.trim(),lng=$('profileLng').value.trim();
+      try{
+        await api('/api/profile',{method:'PUT',body:JSON.stringify({
+          city:$('profileCity').value,
+          diet:$('profileDiet').value,
+          allergens:$('profileAllergens').value.split(',').map(value=>value.trim()).filter(Boolean),
+          budget:Number($('profileBudget').value),
+          address:$('profileAddress').value.trim(),
+          lat:lat?Number(lat):null,
+          lng:lng?Number(lng):null
+        })});
+        $('profileLayer').hidden=true;
+        await startApplication();
+        showStatus('Profile updated.');
+      }catch(error){$('profileError').textContent=error.message||'Could not update your profile.'}
+    };
+    async function loadOrderHistory(){
+      const list=$('ordersList');
+      $('ordersError').textContent='';
+      list.textContent='Loading orders…';
+      try{
+        const orders=await api('/api/orders');
+        if(!orders.length){list.innerHTML='<div class="empty-state">No orders yet. Your completed orders will appear here.</div>';return}
+        list.innerHTML=orders.map(order=>`<article class="order-card">
+          <header><span>${escapeHTML(order.order_id)}</span><span>${escapeHTML(order.status)}</span></header>
+          <p>${order.items.map(item=>`${item.qty} × ${escapeHTML(item.name)} · ₹${Number(item.price)*Number(item.qty)}`).join('\n')}
+Total ₹${Number(order.grand_total??order.total)}</p>
+          <div class="order-actions"><button type="button" data-track="${escapeHTML(order.order_id)}">Refresh status</button>${['PLACED','ACCEPTED'].includes(order.status)?`<button type="button" data-cancel="${escapeHTML(order.order_id)}">Cancel</button>`:''}</div>
+        </article>`).join('');
+        list.querySelectorAll('[data-track]').forEach(button=>button.onclick=async()=>{
+          try{await api('/api/orders/'+encodeURIComponent(button.dataset.track));await loadOrderHistory()}
+          catch(error){$('ordersError').textContent=error.message}
+        });
+        list.querySelectorAll('[data-cancel]').forEach(button=>button.onclick=async()=>{
+          if(!confirm('Cancel this order?'))return;
+          try{await api('/api/orders/'+encodeURIComponent(button.dataset.cancel)+'/cancel',{method:'POST'});await loadOrderHistory()}
+          catch(error){$('ordersError').textContent=error.message}
+        });
+      }catch(error){list.textContent='';$('ordersError').textContent=error.message||'Could not load order history.'}
+    }
+    $('ordersButton').onclick=async()=>{
+      $('ordersLayer').hidden=false;
+      await loadOrderHistory();
+    };
+    document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>$(button.dataset.close).hidden=true);
+    $('logoutButton').onclick=async()=>{
+      try{
+        await api('/api/session',{method:'DELETE'});
+        token='';
+        sessionStorage.removeItem('twiggy_token');
+        $('appRoot').hidden=true;
+        $('genieButton').hidden=true;
+        $('geniePanel').hidden=true;
+        $('profileLayer').hidden=true;
+        $('ordersLayer').hidden=true;
+        $('authGate').hidden=false;
+        $('authError').textContent='You have signed out.';
+      }catch(error){showStatus('Could not securely sign out: '+error.message,true)}
+    };
+    document.querySelector('.menu-button').onclick=()=>document.getElementById('restaurantsHeading').scrollIntoView({behavior:'smooth'});
+    document.querySelector('.search-action').onclick=()=>$('ordersButton').click();
+    $('mobileCart').onclick=()=>{
+      if(window.matchMedia('(max-width: 900px)').matches)$('cartPanel').classList.toggle('mobile-open');
+      else $('cartPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+    };
     $('closeCart').onclick=()=> $('cartPanel').classList.remove('mobile-open');
     init();
   </script>

@@ -1,61 +1,51 @@
-# Twiggy Genie Restaurant — Final Validation Report
+# Twiggy Genie — Final Validation Report
 
-**Validation scope:** local application integration, using the existing seeded catalog and a temporary server with an in-memory SQLite database. No source or project data files were changed during the test run.
+**Validation scope:** local application, seeded restaurant/menu catalog, account flow, REST/MCP integration, provider configuration, and provider-outage ordering fallback. No restaurant or dish catalog records were changed.
 
 ## Results
 
 | Area | Result | Evidence |
 |---|---|---|
-| FastAPI and MCP server startup | **PASS** | Temporary server started and accepted REST/MCP requests |
-| AI-agent restaurant search | **PASS** | Configured agent called `search_restaurants` and returned a non-empty response |
-| AI-agent read-only request | **PASS** | For the test request, the agent did not add items, preview checkout, or place an order |
-| MCP tool inventory | **PASS** | Server listed all eight expected tools |
-| `search_restaurants` | **PASS** | Returned matching restaurants |
-| `get_menu` | **PASS** | Returned safe menu dishes |
-| `add_to_cart` | **PASS** | Added a selected dish |
-| `view_cart` | **PASS** | Returned the current cart |
-| Quantity update | **PASS** | Updated the existing dish quantity and verified the resulting cart |
-| Quantity-zero removal | **PASS** | Removed the item and verified an empty cart |
-| `preview_order` | **PASS** | Returned a confirmation ID |
-| Invalid confirmation handling | **PASS** | Invalid ID was rejected |
-| `place_order` | **PASS** | Valid preview confirmation placed a simulated order |
-| `track_order` | **PASS** | Retrieved the placed order |
-| `cancel_order` | **PASS** | Cancelled the order while eligible |
-| Invalid dish handling | **PASS** | Unknown dish was rejected |
-| REST restaurant/menu APIs | **PASS** | Returned restaurant search results and menu |
-| REST cart APIs | **PASS** | Added quantity three and read it back |
-| REST checkout | **PASS** | Previewed, rejected an invalid confirmation, and accepted a valid confirmation |
-| REST tracking/cancellation | **PASS** | Tracked and cancelled the resulting simulated order |
-| `test_e2e.py` | **PASS** | Printed `ALL PASSED` |
-| `test_gate.py` | **PASS** | Printed `GATE PASSED` |
-| LLM configuration presence | **PASS** | Required settings passed local validation without making a provider request in that check |
-| LLM smoke test | **PASS (reported)** | User reported all three smoke checks passed: text response, model tool-call response, MCP execution |
+| Application startup and `/healthz` | **PASS** | Restarted latest app; local and LAN health checks returned HTTP 200 |
+| Provider configuration diagnosis | **RATE-LIMITED** | Groq endpoint, configured model, and API-key presence verified without displaying the key; backend logs show provider HTTP 200 responses followed by HTTP 429 Too Many Requests |
+| Restaurant name search and detail | **PASS** | REST integration tests and browser search |
+| Dish name and food-category search | **PASS** | REST/MCP tests and browser search |
+| Cuisine filters and empty states | **PASS** | Browser tests at desktop and mobile viewport sizes |
+| Menu details and prices | **PASS** | Safe menu returned for the selected restaurant |
+| Account signup and login | **PASS** | Browser and isolated API test |
+| Evaluation-token protection | **PASS** | Disabled by default; production-auth test returned 404 |
+| MCP host and origin validation | **PASS** | Unlisted host/origin rejected; local MCP integration passed |
+| Cart, preview, confirmation, and simulated orders | **PASS** | End-to-end and confirmation-gate tests |
+| Exact natural-language cart request | **PASS** | With provider failure simulated, `Choose Chaat Hub 1, Mysore Masala Dosa (Large). Add 2 quantities to my cart` added menu ID `D0025` × 2 through MCP; subtotal ₹686, delivery ₹40, total ₹726 |
+| Follow-up quantity and spice selection | **PASS** | “Make it two” preserved quantity 2; “Change the dosa to less spicy” offered safe menu choices, and selecting a lower-spice option replaced the cart item while preserving quantity |
+| Provider failure handling | **PASS** | Mocked timeout, malformed response, credential, rate-limit, and endpoint cases |
+| Live 25-intent evaluation | **FAIL / provider-limited** | 25 completed; 6 passed, 19 failed, 0 constraint violations. Repeated provider rate limits prevented a meaningful full live evaluation; see `eval_results.json` |
+| Live AI smoke test | **NOT VERIFIED in this run** | Not repeated after the evaluation encountered provider rate limits |
+| Python and dashboard JavaScript syntax | **PASS** | Python compilation and extracted inline dashboard JavaScript syntax checks |
 
-All eight MCP operations were called individually during the temporary integration run. The AI-agent search made a real configured model call; no order was placed through that agent test request.
+The evaluation averaged 0.24 tool calls and 0.236 seconds per intent; token prices were not configured, so estimated cost is unavailable. These aggregate results are not a reliable measure of model quality because most requests were rate-limited and used the provider-error path. The logs establish that the configured endpoint/model/key worked for prior requests; the observed outage was an upstream 429 rate limit, not a missing key or invalid model. Provider logs do not include response bodies, so they do not distinguish request-rate, token-rate, or account-quota limits. The app's restaurant and dish JSON files were left unchanged. Food categories are derived from dish names because the existing dish catalog has no category field.
 
 ## Test commands
 
-Run from the `genie` project directory:
+Run from the project directory:
 
 ```powershell
-python .\test_e2e.py
-python .\test_gate.py
-python .\test_llm_smoke.py
+py -m unittest test_e2e test_agent_provider test_security test_dataset
+py test_gate.py
 ```
 
-The first two tests use isolated server state and the gate test uses a scripted model. The LLM smoke test requires the user’s configured provider credentials and sends real requests to that configured provider.
+The focused unittest suite passed (8 tests), including cart/order safety, dataset checks, provider error handling, and authentication/session isolation. The scripted gate suite also passed, including the exact request, real backend cart totals, quantity follow-up, and lower-spice substitution. Python compilation and the inline dashboard JavaScript syntax check passed. A live provider smoke test was not rerun after the provider returned 429.
 
-## Remaining limitations
+The latest app process is listening on `0.0.0.0:8000`. Open `http://127.0.0.1:8000` on this computer or `http://192.168.1.106:8000` from a device on the same LAN.
 
-- The restaurant, checkout, and delivery system is a simulator. There is no live restaurant, payment processor, or courier integration.
-- Chat history and pending agent confirmation state are in process memory; they are not restart-persistent or shared across multiple workers.
-- The dashboard currently obtains an evaluation token with a fixed test profile instead of using the signup/login endpoints.
-- Chat allergy phrase recognition is English-pattern based.
-- External MCP clients must implement their own explicit human-confirmation interaction.
-- The app’s MCP transport disables DNS-rebinding protection; public deployment requires a security review.
-- The evaluation suite (`evals.py`) was not run as part of this end-to-end pass. It requires a running server and configured LLM and writes `eval_results.json`.
-- No live external restaurant/order provider was exercised; API order tests cover only the local simulator.
+## Deployment and remaining limits
+
+- A Render Blueprint is prepared in `render.yaml` with the existing Dockerfile, `$PORT` handling, `/healthz`, a paid persistent disk, `DB=/var/data/genie.db`, and evaluation-token access disabled. No Render deployment was performed; no public HTTPS URL was available to test, including from a separate device.
+- Keep one worker and instance because chat state is in process memory and the current SQLite design is single-process. The persistent disk preserves database data, not in-memory chat state.
+- Apply rate limits to public signup, login, and chat endpoints at the deployment edge.
+- Restaurant orders, payments, and delivery are simulated; no live restaurant, payment processor, or courier is connected.
+- Allergy phrase recognition is English-pattern based. External MCP clients still need their own user confirmation flow.
 
 ## Overall
 
-**The tested local end-to-end paths passed.** The configured agent, MCP tools, REST endpoints, cart behavior, preview/confirmation safeguards, and simulated order lifecycle worked in the tested scenarios. This does not constitute a production deployment, external restaurant integration, or a full 40-case LLM evaluation.
+The local dashboard, account flow, catalog search, MCP tools, deterministic ordering fallback, and simulated order safeguards passed their targeted checks. Live AI generation remains subject to the provider's 429 rate limit; retry the smoke test after the provider limit resets. This validates the local implementation, not a live Render deployment or production traffic/security review.

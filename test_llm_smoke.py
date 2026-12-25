@@ -115,6 +115,7 @@ def main():
         **os.environ,
         "DB": ":memory:",
         "IGNORE_HOURS": "1",
+        "EVAL_TOKEN_ENABLED": "true",
         "MCP_URL": base_url + "/mcp",
     }
     server = subprocess.Popen(

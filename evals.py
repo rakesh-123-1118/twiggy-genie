@@ -1,5 +1,7 @@
 """Run the server first. Usage: python evals.py [count]"""
 import asyncio, json, os, sys, time, httpx
+from datetime import datetime, timezone
+from pathlib import Path
 import agent, core
 
 BASE = os.getenv("BASE", "http://127.0.0.1:8000")
@@ -46,13 +48,44 @@ async def main(n):
         try:
             rows.append(await run(i))
         except Exception as e:
-            rows.append({"id": i["id"], "pass": False, "violations": [], "failures": [f"error: {e!r}"], "tools": 0, "in": 0, "out": 0, "seconds": 0})
+            rows.append({"id": i["id"], "pass": False, "violations": [],
+                         "failures": [f"{type(e).__name__}: {e}"],
+                         "tools": 0, "in": 0, "out": 0, "seconds": 0})
         print(rows[-1])
-    k = len(rows); total = lambda f: sum(r[f] for r in rows)
-    pin, pout = os.getenv("PRICE_IN"), os.getenv("PRICE_OUT")  # USD per 1M tokens
-    cost = f"${(total('in') * float(pin) + total('out') * float(pout)) / 1e6:.4f}" if pin and pout else "n/a (set PRICE_IN, PRICE_OUT)"
+    k = len(rows)
+    total = lambda field: sum(r[field] for r in rows)
+    passed = sum(bool(r["pass"]) for r in rows)
+    violations = sum(len(r["violations"]) for r in rows)
+    pin, pout = os.getenv("PRICE_IN"), os.getenv("PRICE_OUT")
+    try:
+        estimated_cost = (
+            (total("in") * float(pin) + total("out") * float(pout)) / 1e6
+            if pin and pout else None
+        )
+    except ValueError:
+        estimated_cost = None
+    avg_tools = total("tools") / k if k else 0
+    avg_latency = total("seconds") / k if k else 0
     print(f"\n| Tasks | Success | Violations | Avg tool calls | Avg latency | Total cost |\n|---|---|---|---|---|---|\n"
-          f"| {k} | {total('pass')}/{k} | {sum(len(r['violations']) for r in rows)} | {total('tools')/k:.1f} | {total('seconds')/k:.1f}s | {cost} |")
-    json.dump(rows, open("eval_results.json", "w"), indent=1)
+          f"| {k} | {passed}/{k} | {violations} | {avg_tools:.1f} | {avg_latency:.1f}s | "
+          f"{f'${estimated_cost:.4f}' if estimated_cost is not None else 'n/a (set PRICE_IN, PRICE_OUT)'} |")
+    report = {
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "requested": n,
+        "completed": k,
+        "task_success_rate": passed / k if k else 0,
+        "constraint_violations": violations,
+        "average_tool_calls": avg_tools,
+        "average_latency_seconds": avg_latency,
+        "estimated_ai_cost_usd": estimated_cost,
+        "pricing_note": "Set PRICE_IN and PRICE_OUT as USD per million tokens to estimate cost."
+        if estimated_cost is None else None,
+        "results": rows,
+    }
+    output = Path(os.getenv("EVAL_RESULTS_PATH", "eval_results.json"))
+    output.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-asyncio.run(main(int(sys.argv[1]) if len(sys.argv) > 1 else 40))
+count = int(sys.argv[1]) if len(sys.argv) > 1 else 40
+if not 1 <= count <= 40:
+    raise SystemExit("count must be between 1 and 40")
+asyncio.run(main(count))
