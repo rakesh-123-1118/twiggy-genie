@@ -1,0 +1,6 @@
+genie.db
+.env
+.env.*
+!.env.example
+__pycache__/
+eval_results.json
